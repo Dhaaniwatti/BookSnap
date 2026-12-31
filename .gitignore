@@ -1,0 +1,8 @@
+.env
+.env.*
+*.local
+credentials.json
+client_secret*.json
+BACKUP_NOTES.md
+workflows/*secret*
+.DS_Store

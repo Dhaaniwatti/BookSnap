@@ -1,0 +1,2485 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>BookSnap — AI Bookshelf Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Light Pinkish-Cream Palette (Default) */
+      --bg: #fdf5f2;
+      --bg-elev: rgba(255, 250, 248, 0.82);
+      --surface: rgba(255, 243, 240, 0.72);
+      --surface-solid: #fffaf8;
+      --surface-hover: rgba(255, 252, 251, 0.96);
+      --preview-bg: #f6e9e5;
+      --border: rgba(196, 122, 134, 0.22);
+      --border-strong: rgba(212, 95, 130, 0.48);
+      --text: #3d2129;
+      --text-soft: #6f4c56;
+      --text-muted: #9a7781;
+
+      --accent: #d45f82;
+      --accent-deep: #b84267;
+      --accent-soft: rgba(212, 95, 130, 0.13);
+      --accent-glow: rgba(244, 152, 178, 0.36);
+      --on-accent: #ffffff;
+
+      --peach: #e08672;
+      --peach-soft: rgba(232, 146, 124, 0.18);
+      --badge-pub-text: #9d4b37;
+      --badge-clear-text: #a93b5e;
+
+      --amber: #b4693b;
+      --amber-soft: rgba(234, 179, 132, 0.24);
+      --plum: #8b5c8c;
+      --plum-soft: rgba(155, 107, 158, 0.14);
+      --danger: #be2d4e;
+      --danger-soft: rgba(225, 76, 110, 0.12);
+      --slate: #7e676f;
+      --slate-soft: rgba(164, 132, 142, 0.15);
+
+      --shadow-lg: 0 26px 72px -22px rgba(145, 72, 92, 0.24);
+      --shadow-card: 0 12px 28px -14px rgba(145, 72, 92, 0.16);
+      --grid-line: rgba(212, 95, 130, 0.065);
+      --orb-opacity: 0.52;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    /* Cozy Velvet Cocoa-Rose Dark Mode (optional toggle) */
+    html[data-theme="dark"] {
+      --bg: #181014;
+      --bg-elev: rgba(34, 22, 28, 0.78);
+      --surface: rgba(44, 28, 36, 0.66);
+      --surface-solid: #26181f;
+      --surface-hover: rgba(58, 37, 47, 0.86);
+      --preview-bg: #1d1217;
+      --border: rgba(244, 182, 198, 0.16);
+      --border-strong: rgba(244, 143, 177, 0.48);
+      --text: #fdf2f5;
+      --text-soft: #d7b7c1;
+      --text-muted: #a2808b;
+
+      --accent: #f48fb1;
+      --accent-deep: #dc648d;
+      --accent-soft: rgba(244, 143, 177, 0.16);
+      --accent-glow: rgba(244, 143, 177, 0.30);
+      --on-accent: #2b121b;
+
+      --peach: #f6b89e;
+      --peach-soft: rgba(246, 184, 158, 0.16);
+      --badge-pub-text: #f7c5ad;
+      --badge-clear-text: #f9b4cb;
+
+      --amber: #f7c59f;
+      --amber-soft: rgba(247, 197, 159, 0.16);
+      --plum: #d8b4e2;
+      --plum-soft: rgba(216, 180, 226, 0.16);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.15);
+      --slate: #b89fa7;
+      --slate-soft: rgba(184, 159, 167, 0.15);
+
+      --shadow-lg: 0 28px 80px -20px rgba(0, 0, 0, 0.72);
+      --shadow-card: 0 12px 32px -16px rgba(0, 0, 0, 0.62);
+      --grid-line: rgba(244, 143, 177, 0.06);
+      --orb-opacity: 0.34;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    .hidden { display: none !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(ellipse 90% 55% at 15% 0%, rgba(252, 224, 232, 0.78), transparent 65%),
+        radial-gradient(ellipse 80% 55% at 88% 12%, rgba(254, 234, 218, 0.72), transparent 62%),
+        var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    html[data-theme="dark"] body {
+      background: var(--bg);
+    }
+
+    /* Animated Ambient Background */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 65% at 50% 25%, #000 20%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 25%, #000 20%, transparent 80%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: var(--orb-opacity);
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 460px; height: 460px;
+      background: radial-gradient(circle, #f9b8cb, transparent 70%);
+      top: -150px; left: -100px;
+      animation: driftA 18s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, #fde0c7, transparent 70%);
+      top: 16%; right: -120px;
+      animation: driftB 22s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #f1c6e2, transparent 70%);
+      bottom: -140px; left: 30%;
+      animation: driftC 20s ease-in-out infinite alternate;
+    }
+
+    html[data-theme="dark"] .orb-1 { background: radial-gradient(circle, #be5c7e, transparent 70%); }
+    html[data-theme="dark"] .orb-2 { background: radial-gradient(circle, #c4846b, transparent 70%); }
+    html[data-theme="dark"] .orb-3 { background: radial-gradient(circle, #8f5b8f, transparent 70%); }
+
+    @keyframes driftA {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(90px, 60px) scale(1.18); }
+    }
+    @keyframes driftB {
+      0% { transform: translate(0, 0) scale(1.05); }
+      100% { transform: translate(-110px, 80px) scale(0.92); }
+    }
+    @keyframes driftC {
+      0% { transform: translate(0, 0) scale(0.95); }
+      100% { transform: translate(70px, -90px) scale(1.15); }
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Layout Shell */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 18px 72px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #f395b2 0%, #d45f82 58%, #e89b87 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px -8px rgba(212, 95, 130, 0.5);
+      color: #fff;
+      font-size: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-icon::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+      transform: translateX(-100%);
+      animation: logoShine 5.5s ease-in-out infinite;
+    }
+
+    @keyframes logoShine {
+      0%, 72% { transform: translateX(-100%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      margin-top: 3px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-soft);
+      backdrop-filter: blur(12px);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 var(--accent-glow);
+      animation: pulseDot 2.2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(212, 95, 130, 0.5); }
+      70% { box-shadow: 0 0 0 7px rgba(212, 95, 130, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(212, 95, 130, 0); }
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    /* Hero Title */
+    .hero-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 10px auto 28px;
+    }
+
+    .hero-head h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 5.4vw, 52px);
+      line-height: 1.06;
+      letter-spacing: -0.028em;
+      margin: 0 0 12px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, #d45f82 0%, #e48973 50%, #a5649d 100%);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientFlow 7s ease-in-out infinite alternate;
+    }
+
+    html[data-theme="dark"] .gradient-text {
+      background: linear-gradient(120deg, #f9a8c4 0%, #fbc5a9 50%, #e0b7eb 100%);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .hero-head p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: clamp(14px, 2vw, 16px);
+      line-height: 1.55;
+    }
+
+    /* Rotating Conic Border Beam Wrapper */
+    .beam-wrap {
+      position: relative;
+      border-radius: calc(var(--radius-xl) + 2px);
+      padding: 1.5px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .beam-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -80%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 210deg,
+        rgba(236, 132, 164, 0.85) 252deg,
+        rgba(250, 198, 174, 0.82) 288deg,
+        rgba(208, 154, 206, 0.72) 320deg,
+        transparent 360deg
+      );
+      animation: spinBeam 8.5s linear infinite;
+      opacity: 0.85;
+    }
+
+    @keyframes spinBeam {
+      to { transform: rotate(360deg); }
+    }
+
+    .scanner-card {
+      position: relative;
+      z-index: 1;
+      border-radius: var(--radius-xl);
+      background: var(--bg-elev);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      min-height: 185px;
+      padding: 26px 20px;
+      border-radius: var(--radius-lg);
+      border: 1.5px dashed var(--border);
+      background:
+        radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--accent-glow), transparent 70%),
+        var(--surface);
+      cursor: pointer;
+      transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.is-dragover {
+      border-color: var(--accent);
+      transform: scale(1.008);
+    }
+
+    .dropzone.is-dragover {
+      box-shadow: inset 0 0 40px var(--accent-glow);
+    }
+
+    .drop-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 17px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      background: linear-gradient(135deg, rgba(249, 184, 204, 0.5), rgba(253, 219, 201, 0.52));
+      border: 1px solid rgba(212, 95, 130, 0.3);
+      box-shadow: 0 10px 26px -10px var(--accent-glow);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    html[data-theme="dark"] .drop-icon {
+      background: linear-gradient(135deg, rgba(244, 143, 177, 0.24), rgba(246, 184, 158, 0.2));
+      border-color: rgba(244, 143, 177, 0.38);
+    }
+
+    .dropzone:hover .drop-icon,
+    .dropzone.is-dragover .drop-icon {
+      transform: translateY(-4px) scale(1.07);
+    }
+
+    .drop-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .drop-sub {
+      color: var(--text-soft);
+      font-size: 13px;
+    }
+
+    .drop-tips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .tip-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+    }
+
+    /* Camera Box */
+    .camera-box {
+      position: relative;
+      margin-top: 16px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #1b1015;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 18px 40px -16px rgba(82, 34, 50, 0.45);
+    }
+
+    .camera-frame {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      max-height: 440px;
+      width: 100%;
+      overflow: hidden;
+      background: #0e080b;
+    }
+
+    #video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .viewfinder {
+      position: absolute;
+      inset: 18px;
+      pointer-events: none;
+    }
+
+    .vf-corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-color: #f9a8c4;
+      border-style: solid;
+      filter: drop-shadow(0 0 8px rgba(244, 143, 177, 0.78));
+    }
+
+    .vf-tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 10px; }
+    .vf-tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 10px; }
+    .vf-bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 10px; }
+    .vf-br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 10px; }
+
+    .vf-guide {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 50%;
+      height: 1px;
+      border-top: 1px dashed rgba(249, 168, 196, 0.65);
+    }
+
+    .vf-label {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(32, 16, 24, 0.62);
+      color: #fdeaf0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+
+    .shutter-flash {
+      position: absolute;
+      inset: 0;
+      background: #fff5f7;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .shutter-flash.flash {
+      animation: shutterPop 0.34s ease-out;
+    }
+
+    @keyframes shutterPop {
+      0% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    .camera-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(26, 14, 20, 0.92);
+      border-top: 1px solid rgba(244, 143, 177, 0.24);
+    }
+
+    /* Preview & Laser Scan Stage */
+    .preview-stage {
+      position: relative;
+      margin-top: 16px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--preview-bg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .preview-stage img {
+      width: 100%;
+      max-height: 460px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      background: var(--preview-bg);
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+
+    .preview-stage.is-scanning img {
+      filter: brightness(0.76) contrast(1.06) saturate(1.08);
+    }
+
+    .preview-meta {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(48, 24, 33, 0.72);
+      color: #fff2f6;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      backdrop-filter: blur(10px);
+      max-width: calc(100% - 70px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-clear {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(48, 24, 33, 0.76);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .preview-clear:hover {
+      background: rgba(212, 65, 102, 0.92);
+      transform: scale(1.08);
+    }
+
+    /* Optical Laser Scanner Overlay */
+    .scan-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .scan-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(249, 168, 196, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(249, 168, 196, 0.16) 1px, transparent 1px);
+      background-size: 32px 32px;
+      animation: gridPulse 1.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes gridPulse {
+      from { opacity: 0.25; }
+      to { opacity: 0.6; }
+    }
+
+    .laser-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #f472b6 14%, #ffe4ec 50%, #f472b6 86%, transparent);
+      box-shadow: 0 0 22px 6px rgba(244, 114, 182, 0.72), 0 0 58px 16px rgba(251, 182, 160, 0.42);
+      animation: laserSweep 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    .laser-beam::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 100%;
+      height: 76px;
+      background: linear-gradient(to top, rgba(244, 143, 177, 0.34), transparent);
+    }
+
+    @keyframes laserSweep {
+      0% { top: 0%; }
+      50% { top: calc(100% - 4px); }
+      100% { top: 0%; }
+    }
+
+    /* Animated spine detection reticles */
+    .reticle {
+      position: absolute;
+      top: 18%;
+      bottom: 16%;
+      border: 1.5px solid rgba(253, 180, 204, 0.92);
+      border-radius: 6px;
+      background: rgba(249, 168, 196, 0.12);
+      box-shadow: 0 0 14px rgba(244, 114, 182, 0.48);
+      opacity: 0;
+      animation: reticleFlash 3.6s ease-in-out infinite;
+    }
+    .reticle.r1 { left: 9%;  width: 7%;  animation-delay: 0.1s; }
+    .reticle.r2 { left: 22%; width: 9%;  animation-delay: 0.75s; border-color: rgba(252, 208, 184, 0.92); }
+    .reticle.r3 { left: 39%; width: 6%;  animation-delay: 1.45s; }
+    .reticle.r4 { left: 54%; width: 10%; animation-delay: 2.1s; border-color: rgba(228, 184, 232, 0.92); }
+    .reticle.r5 { left: 74%; width: 8%;  animation-delay: 2.8s; }
+
+    @keyframes reticleFlash {
+      0%, 100% { opacity: 0; transform: scaleY(0.92); }
+      15%, 35% { opacity: 1; transform: scaleY(1); }
+      52% { opacity: 0; transform: scaleY(1.02); }
+    }
+
+    /* Scanning Status Panel */
+    .scan-panel {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 0 28px -12px var(--accent-glow);
+    }
+
+    .scan-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .scan-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .scan-timer {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-deep);
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+    }
+
+    html[data-theme="dark"] .scan-timer {
+      color: var(--accent);
+    }
+
+    .scan-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--slate-soft);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .scan-bar {
+      width: 42%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b84267, #ec7fa0, #f5b095);
+      animation: indeterminate 1.7s ease-in-out infinite;
+    }
+
+    @keyframes indeterminate {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+
+    .scan-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .scan-step {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      transition: all 0.3s ease;
+    }
+
+    .scan-step.is-active {
+      color: var(--accent-deep);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    html[data-theme="dark"] .scan-step.is-active {
+      color: var(--accent);
+    }
+
+    .scan-step.is-done {
+      color: var(--text-soft);
+      border-color: rgba(212, 95, 130, 0.28);
+      opacity: 0.85;
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 14px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; transform: none !important; }
+
+    .btn-primary {
+      flex: 1 1 200px;
+      background: linear-gradient(135deg, #db6588 0%, #c1476c 58%, #d46a64 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 28px -10px rgba(193, 71, 108, 0.56);
+    }
+
+    html[data-theme="dark"] .btn-primary {
+      background: linear-gradient(135deg, #f69ab8 0%, #e07296 58%, #f1a68e 100%);
+      color: #2b121b;
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.42) 50%, transparent 75%);
+      transform: translateX(-120%);
+      transition: transform 0.65s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px -10px rgba(193, 71, 108, 0.68);
+    }
+
+    .btn-primary:hover:not(:disabled)::after {
+      transform: translateX(120%);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elev);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .btn-snap {
+      background: #fff7f9;
+      color: #8b2e4d;
+      min-height: 42px;
+      padding: 0 22px;
+      border-radius: 999px;
+      box-shadow: 0 0 0 4px rgba(244, 143, 177, 0.42);
+    }
+
+    .btn-cam-ghost {
+      background: rgba(255,255,255,0.12);
+      color: #fff5f8;
+      border-color: rgba(255,255,255,0.2);
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+    }
+
+    /* Error Box */
+    .error-box {
+      margin-top: 16px;
+      padding: 15px 17px;
+      border-radius: var(--radius-md);
+      background: var(--danger-soft);
+      border: 1px solid rgba(212, 65, 102, 0.36);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.5;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    .error-title {
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 4px;
+    }
+
+    /* Results Section */
+    .results-section {
+      margin-top: 32px;
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      text-align: left;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-card.s-total .stat-value { color: var(--text); }
+    .stat-card.s-clear .stat-value { color: var(--accent); }
+    .stat-card.s-partial .stat-value { color: var(--amber); }
+    .stat-card.s-unid .stat-value { color: var(--slate); }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px 0 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-wrap input::placeholder { color: var(--text-muted); }
+
+    .search-wrap input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 14px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border-radius: 10px;
+      padding: 2px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+    }
+
+    .view-toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .view-toggle button.is-active {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    /* Filter Chips */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+      box-shadow: 0 6px 18px -6px var(--accent-glow);
+    }
+
+    .chip-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    /* Book Cards Grid & List */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 14px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .books-grid.is-list {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .book-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px 16px 16px 22px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      animation: cardReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background 0.22s ease;
+    }
+
+    .books-grid.is-list .book-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 16px 13px 22px;
+    }
+
+    .book-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: var(--spine, var(--accent));
+      opacity: 0.92;
+    }
+
+    .book-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(240px circle at var(--mx, -200px) var(--my, -200px), rgba(244, 143, 177, 0.22), transparent 65%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .book-card:hover::after {
+      opacity: 1;
+    }
+
+    .book-card.is-unidentified {
+      border-style: dashed;
+      opacity: 0.88;
+    }
+
+    .book-card.is-unidentified::before {
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--slate) 0,
+        var(--slate) 6px,
+        transparent 6px,
+        transparent 11px
+      );
+    }
+
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(20px) scale(0.965); filter: blur(5px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    .book-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .books-grid.is-list .book-top {
+      justify-content: flex-start;
+      flex-shrink: 0;
+    }
+
+    .spine-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .badge-clear { background: var(--accent-soft); color: var(--badge-clear-text); }
+    .badge-partial { background: var(--amber-soft); color: var(--amber); }
+    .badge-blank, .badge-unreadable { background: var(--slate-soft); color: var(--slate); }
+    .badge-published { background: var(--peach-soft); color: var(--badge-pub-text); }
+    .badge-academic { background: var(--plum-soft); color: var(--plum); }
+
+    .book-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .book-title {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .book-author {
+      margin-top: 4px;
+      color: var(--text-soft);
+      font-size: 13.5px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .book-note {
+      margin-top: 4px;
+      font-size: 12px;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+
+    .book-copy-btn {
+      position: relative;
+      z-index: 2;
+      align-self: flex-end;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-soft);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .books-grid.is-list .book-copy-btn {
+      align-self: center;
+      flex-shrink: 0;
+    }
+
+    .book-copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .empty-filter {
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      font-size: 14px;
+    }
+
+    /* Recent Scans History */
+    .history-section {
+      margin-top: 34px;
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px);
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .history-head h2 {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .history-pill:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .history-pill span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 22px;
+      z-index: 80;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 18px 42px -12px rgba(145, 72, 92, 0.3);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Responsive */
+    @media (max-width: 680px) {
+      .shell { padding: 14px 12px 60px; }
+      .scanner-card { padding: 16px; }
+      .live-pill { display: none; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .camera-bar { flex-wrap: wrap; justify-content: center; }
+      .btn-primary { flex: 1 1 100%; }
+      .books-grid.is-list .book-card { flex-direction: column; align-items: flex-start; }
+      .books-grid.is-list .book-copy-btn { align-self: flex-end; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .beam-wrap::before { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">📚</div>
+        <div>
+          <div class="brand-name">BookSnap</div>
+          <div class="brand-tag">Spine Vision Scanner</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="live-pill"><span class="live-dot"></span>Webhook Ready</div>
+        <button id="themeBtn" class="icon-btn" type="button" title="Toggle blush light / cocoa-rose dark" aria-label="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <section class="hero-head">
+      <h1>Turn any shelf into a <span class="gradient-text">clean book list</span>.</h1>
+      <p>Upload a photo or snap one live. Built for published books, academic theses, duplicate copies, and honest blank or unreadable spine tracking.</p>
+    </section>
+
+    <div id="heroBeam" class="beam-wrap">
+      <main class="scanner-card">
+        <form id="uploadForm">
+          <input id="file" name="image" type="file" accept="image/*" hidden>
+          <input id="mobileCamInput" type="file" accept="image/*" capture="environment" hidden>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload or drop a bookshelf photo">
+            <div class="drop-icon" aria-hidden="true">📸</div>
+            <div class="drop-title">Drop your bookshelf photo here</div>
+            <div class="drop-sub">or click to browse · JPG, PNG, WebP, HEIC</div>
+            <div class="drop-tips">
+              <span class="tip-chip">Good lighting helps</span>
+              <span class="tip-chip">Keep spines straight</span>
+              <span class="tip-chip">Duplicates preserved</span>
+            </div>
+          </div>
+
+          <!-- Live Camera Studio -->
+          <div id="cameraBox" class="camera-box hidden">
+            <div class="camera-frame">
+              <video id="video" autoplay playsinline muted></video>
+              <div class="viewfinder" aria-hidden="true">
+                <div class="vf-label">Align book spines inside frame</div>
+                <div class="vf-corner vf-tl"></div>
+                <div class="vf-corner vf-tr"></div>
+                <div class="vf-corner vf-bl"></div>
+                <div class="vf-corner vf-br"></div>
+                <div class="vf-guide"></div>
+              </div>
+              <div id="shutterFlash" class="shutter-flash"></div>
+            </div>
+            <div class="camera-bar">
+              <button id="flipCamBtn" class="btn btn-cam-ghost" type="button">🔄 Flip</button>
+              <button id="snapBtn" class="btn btn-snap" type="button">Take Photo</button>
+              <button id="closeCamBtn" class="btn btn-cam-ghost" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Preview & Optical Scanner Stage -->
+          <div id="previewStage" class="preview-stage hidden">
+            <img id="preview" alt="Bookshelf photo preview">
+            <div id="previewMeta" class="preview-meta"></div>
+            <button id="clearPhotoBtn" class="preview-clear" type="button" title="Remove photo" aria-label="Remove photo">×</button>
+            <div id="scanOverlay" class="scan-overlay hidden" aria-hidden="true">
+              <div class="scan-grid"></div>
+              <div class="reticle r1"></div>
+              <div class="reticle r2"></div>
+              <div class="reticle r3"></div>
+              <div class="reticle r4"></div>
+              <div class="reticle r5"></div>
+              <div class="laser-beam"></div>
+            </div>
+          </div>
+
+          <canvas id="canvas" hidden></canvas>
+
+          <div class="btn-row">
+            <button id="openCamBtn" class="btn btn-secondary" type="button">📷 Open Camera</button>
+            <button id="chooseBtn" class="btn btn-secondary" type="button">📁 Choose File</button>
+            <button id="submitBtn" class="btn btn-primary" type="submit">✨ Scan Bookshelf</button>
+          </div>
+        </form>
+
+        <!-- Active Scanning Status -->
+        <div id="scanPanel" class="scan-panel hidden" role="status" aria-live="polite">
+          <div class="scan-head">
+            <div class="scan-label"><span class="spinner"></span><span id="scanLabel">Uploading bookshelf image…</span></div>
+            <span id="scanTimer" class="scan-timer">00:00</span>
+          </div>
+          <div class="scan-track"><div class="scan-bar"></div></div>
+          <div id="scanSteps" class="scan-steps">
+            <span class="scan-step is-active">1. Upload</span>
+            <span class="scan-step">2. Isolate spines</span>
+            <span class="scan-step">3. Read text</span>
+            <span class="scan-step">4. Verify books</span>
+            <span class="scan-step">5. Normalize</span>
+          </div>
+        </div>
+
+        <!-- Friendly Error Card -->
+        <div id="errorBox" class="error-box hidden" role="alert">
+          <div id="errorTitle" class="error-title">Something went wrong</div>
+          <div id="errorText"></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Results Dashboard -->
+    <section id="resultsSection" class="results-section hidden" aria-live="polite">
+      <div id="statsRow" class="stats-row"></div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input id="searchInput" type="search" placeholder="Search titles or authors…">
+        </div>
+        <div class="toolbar-actions">
+          <div class="view-toggle" role="group" aria-label="Results layout">
+            <button id="viewGridBtn" class="is-active" type="button">Grid</button>
+            <button id="viewListBtn" type="button">List</button>
+          </div>
+          <button id="copyAllBtn" class="btn btn-secondary btn-sm" type="button">📋 Copy All</button>
+          <button id="exportCsvBtn" class="btn btn-secondary btn-sm" type="button">⬇ CSV</button>
+          <button id="exportJsonBtn" class="btn btn-secondary btn-sm" type="button">{ } JSON</button>
+          <button id="scanAnotherBtn" class="btn btn-secondary btn-sm" type="button">↺ New Scan</button>
+        </div>
+      </div>
+
+      <div id="filterRow" class="filter-row"></div>
+      <ol id="results" class="books-grid"></ol>
+      <div id="emptyFilter" class="empty-filter hidden">No items match your current filter or search.</div>
+    </section>
+
+    <!-- Local Scan History (text only) -->
+    <section id="historySection" class="history-section hidden">
+      <div class="history-head">
+        <h2>Recent scans (saved locally)</h2>
+        <button id="clearHistoryBtn" class="btn btn-secondary btn-sm" type="button">Clear</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const WEBHOOK_URL = "https://dhaani.app.n8n.cloud/webhook/7ded3a9c-60d8-4580-b7f5-ad1680d9f778";
+    const FIELD_NAME = "image";
+    const HISTORY_KEY = "booksnap_history_v1";
+    const THEME_KEY = "booksnap_theme_v2";
+
+    const SPINE_COLORS = [
+      "#d96c8e", "#e8927c", "#b77fb2", "#f099b1", "#b85576",
+      "#e2a27d", "#9b76ad", "#df7a8c", "#cc8a9c", "#dc7ea2"
+    ];
+
+    const SCAN_STAGES = [
+      "Uploading bookshelf image…",
+      "Isolating individual book spines…",
+      "Reading spine typography & scripts…",
+      "Checking matches with Google Books…",
+      "Cleaning & organizing your shelf list…"
+    ];
+
+    // DOM refs
+    const themeBtn = document.getElementById("themeBtn");
+    const heroBeam = document.getElementById("heroBeam");
+    const form = document.getElementById("uploadForm");
+    const fileInput = document.getElementById("file");
+    const mobileCamInput = document.getElementById("mobileCamInput");
+    const dropzone = document.getElementById("dropzone");
+    const openCamBtn = document.getElementById("openCamBtn");
+    const chooseBtn = document.getElementById("chooseBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const cameraBox = document.getElementById("cameraBox");
+    const video = document.getElementById("video");
+    const flipCamBtn = document.getElementById("flipCamBtn");
+    const snapBtn = document.getElementById("snapBtn");
+    const closeCamBtn = document.getElementById("closeCamBtn");
+    const shutterFlash = document.getElementById("shutterFlash");
+    const previewStage = document.getElementById("previewStage");
+    const preview = document.getElementById("preview");
+    const previewMeta = document.getElementById("previewMeta");
+    const clearPhotoBtn = document.getElementById("clearPhotoBtn");
+    const scanOverlay = document.getElementById("scanOverlay");
+    const scanPanel = document.getElementById("scanPanel");
+    const scanLabel = document.getElementById("scanLabel");
+    const scanTimer = document.getElementById("scanTimer");
+    const scanStepsEl = document.getElementById("scanSteps");
+    const canvas = document.getElementById("canvas");
+    const fxCanvas = document.getElementById("fxCanvas");
+    const errorBox = document.getElementById("errorBox");
+    const errorTitle = document.getElementById("errorTitle");
+    const errorText = document.getElementById("errorText");
+    const resultsSection = document.getElementById("resultsSection");
+    const statsRow = document.getElementById("statsRow");
+    const searchInput = document.getElementById("searchInput");
+    const filterRow = document.getElementById("filterRow");
+    const viewGridBtn = document.getElementById("viewGridBtn");
+    const viewListBtn = document.getElementById("viewListBtn");
+    const copyAllBtn = document.getElementById("copyAllBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+    const scanAnotherBtn = document.getElementById("scanAnotherBtn");
+    const resultsEl = document.getElementById("results");
+    const emptyFilter = document.getElementById("emptyFilter");
+    const historySection = document.getElementById("historySection");
+    const historyList = document.getElementById("historyList");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const toastEl = document.getElementById("toast");
+
+    // State
+    let stream = null;
+    let currentFacing = "environment";
+    let activeFile = null;
+    let previewUrl = null;
+    let currentBooks = [];
+    let activeFilter = "all";
+    let isScanning = false;
+    let timerId = null;
+    let stageId = null;
+    let toastTimeout = null;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isFinePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+
+    // Utilities
+    const clean = (val) => {
+      if (val === null || val === undefined) return "";
+      const s = String(val).replace(/\s+/g, " ").trim();
+      return s.toLowerCase() === "null" ? "" : s;
+    };
+
+    const formatBytes = (bytes) => {
+      if (!Number.isFinite(bytes)) return "";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    };
+
+    const formatElapsed = (sec) => {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    };
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function showError(title, message) {
+      errorTitle.textContent = title;
+      errorText.textContent = message;
+      errorBox.classList.remove("hidden");
+    }
+
+    function hideError() {
+      errorBox.classList.add("hidden");
+    }
+
+    function safeGet(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+
+    function safeSet(key, value) {
+      try { localStorage.setItem(key, value); } catch {}
+    }
+
+    function safeRemove(key) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+
+    // Theme (defaults to light pinkish-cream)
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeBtn.textContent = theme === "light" ? "🌙" : "☀️";
+      safeSet(THEME_KEY, theme);
+    }
+    applyTheme(safeGet(THEME_KEY) || "light");
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      applyTheme(next);
+    });
+
+    // Subtle 3D tilt + spotlight cursor effects (desktop pointers)
+    if (isFinePointer && !prefersReducedMotion) {
+      heroBeam.addEventListener("mousemove", (e) => {
+        if (!cameraBox.classList.contains("hidden") || isScanning) {
+          heroBeam.style.transform = "";
+          return;
+        }
+        const rect = heroBeam.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        heroBeam.style.transform = `perspective(1200px) rotateX(${(-y * 2.2).toFixed(2)}deg) rotateY(${(x * 2.6).toFixed(2)}deg)`;
+      });
+      heroBeam.addEventListener("mouseleave", () => {
+        heroBeam.style.transform = "";
+      });
+
+      dropzone.addEventListener("mousemove", (e) => {
+        const rect = dropzone.getBoundingClientRect();
+        dropzone.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        dropzone.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    }
+
+    // File selection & drag-and-drop
+    function setPreviewFile(file) {
+      const looksLikeImage =
+        (file.type && file.type.startsWith("image/")) ||
+        /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(file.name || "");
+      if (!looksLikeImage) {
+        showError("Unsupported file type", "Please choose an image file (JPG, PNG, WebP, or HEIC).");
+        return;
+      }
+      stopCamera();
+      hideError();
+      activeFile = file;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      preview.src = previewUrl;
+      previewStage.classList.remove("hidden");
+      dropzone.classList.add("hidden");
+      const sizeStr = formatBytes(file.size);
+      previewMeta.textContent = `${file.name || "booksnap.jpg"}${sizeStr ? " · " + sizeStr : ""}`;
+      preview.onload = () => {
+        if (preview.naturalWidth && preview.naturalHeight) {
+          previewMeta.textContent = `${file.name || "booksnap.jpg"} · ${preview.naturalWidth}×${preview.naturalHeight}${sizeStr ? " · " + sizeStr : ""}`;
+        }
+      };
+    }
+
+    function clearSelectedFile() {
+      activeFile = null;
+      fileInput.value = "";
+      mobileCamInput.value = "";
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+      preview.src = "";
+      previewStage.classList.add("hidden");
+      previewStage.classList.remove("is-scanning");
+      dropzone.classList.remove("hidden");
+      hideError();
+    }
+
+    chooseBtn.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    clearPhotoBtn.addEventListener("click", () => {
+      if (isScanning) return;
+      clearSelectedFile();
+    });
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files[0]) setPreviewFile(fileInput.files[0]);
+    });
+    mobileCamInput.addEventListener("change", () => {
+      if (mobileCamInput.files && mobileCamInput.files[0]) setPreviewFile(mobileCamInput.files[0]);
+    });
+
+    ["dragenter", "dragover"].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.add("is-dragover");
+      });
+      window.addEventListener(evt, (e) => e.preventDefault());
+    });
+    ["dragleave", "drop"].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("is-dragover");
+      });
+      window.addEventListener(evt, (e) => e.preventDefault());
+    });
+    dropzone.addEventListener("drop", (e) => {
+      const dropped = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (dropped) setPreviewFile(dropped);
+    });
+
+    // Camera Studio
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+      cameraBox.classList.add("hidden");
+    }
+
+    async function startCamera(facing = currentFacing) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Opening device camera…");
+        mobileCamInput.click();
+        return false;
+      }
+      hideError();
+      stopCamera();
+      try {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: facing },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
+            },
+            audio: false
+          });
+        } catch (innerErr) {
+          if (innerErr.name === "OverconstrainedError" || innerErr.name === "NotFoundError") {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          } else {
+            throw innerErr;
+          }
+        }
+        currentFacing = facing;
+        video.srcObject = stream;
+        dropzone.classList.add("hidden");
+        previewStage.classList.add("hidden");
+        cameraBox.classList.remove("hidden");
+        return true;
+      } catch (err) {
+        dropzone.classList.remove("hidden");
+        if (err.name === "NotAllowedError" || err.name === "SecurityError") {
+          showError(
+            "Camera permission blocked",
+            "Allow camera access in your browser/device settings (and open via https:// on phones), or use Choose File instead."
+          );
+        } else {
+          showError("Could not start camera", `${err.message}. You can still pick a photo using Choose File.`);
+        }
+        return false;
+      }
+    }
+
+    openCamBtn.addEventListener("click", () => startCamera(currentFacing));
+    flipCamBtn.addEventListener("click", async () => {
+      const next = currentFacing === "environment" ? "user" : "environment";
+      await startCamera(next);
+    });
+    closeCamBtn.addEventListener("click", () => {
+      stopCamera();
+      if (activeFile) previewStage.classList.remove("hidden");
+      else dropzone.classList.remove("hidden");
+    });
+
+    snapBtn.addEventListener("click", () => {
+      if (!video.videoWidth || !video.videoHeight) return;
+      shutterFlash.classList.remove("flash");
+      void shutterFlash.offsetWidth;
+      shutterFlash.classList.add("flash");
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const snapped = new File([blob], `booksnap-${Date.now()}.jpg`, { type: "image/jpeg" });
+        setTimeout(() => {
+          setPreviewFile(snapped);
+          showToast("Photo captured! Click Scan Bookshelf.");
+        }, 160);
+      }, "image/jpeg", 0.95);
+    });
+
+    window.addEventListener("beforeunload", stopCamera);
+
+    // Scanning UX
+    function startScanFX() {
+      isScanning = true;
+      heroBeam.style.transform = "";
+      submitBtn.disabled = true;
+      openCamBtn.disabled = true;
+      chooseBtn.disabled = true;
+      clearPhotoBtn.classList.add("hidden");
+      previewStage.classList.add("is-scanning");
+      scanOverlay.classList.remove("hidden");
+      scanPanel.classList.remove("hidden");
+
+      const startTime = Date.now();
+      let stepIdx = 0;
+      const stepEls = Array.from(scanStepsEl.querySelectorAll(".scan-step"));
+
+      const paintStep = (idx) => {
+        scanLabel.textContent = SCAN_STAGES[idx] || SCAN_STAGES[SCAN_STAGES.length - 1];
+        stepEls.forEach((el, i) => {
+          el.classList.toggle("is-active", i === idx);
+          el.classList.toggle("is-done", i < idx);
+        });
+      };
+
+      scanTimer.textContent = "00:00";
+      paintStep(0);
+
+      timerId = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        scanTimer.textContent = formatElapsed(elapsed);
+      }, 500);
+
+      stageId = setInterval(() => {
+        if (stepIdx < SCAN_STAGES.length - 1) {
+          stepIdx += 1;
+          paintStep(stepIdx);
+        }
+      }, 4200);
+    }
+
+    function stopScanFX() {
+      isScanning = false;
+      clearInterval(timerId);
+      clearInterval(stageId);
+      timerId = null;
+      stageId = null;
+      submitBtn.disabled = false;
+      openCamBtn.disabled = false;
+      chooseBtn.disabled = false;
+      clearPhotoBtn.classList.remove("hidden");
+      previewStage.classList.remove("is-scanning");
+      scanOverlay.classList.add("hidden");
+      scanPanel.classList.add("hidden");
+    }
+
+    // Response parsing
+    function extractBooks(json) {
+      if (Array.isArray(json?.books)) return json.books;
+      if (Array.isArray(json?.json?.books)) return json.json.books;
+      if (Array.isArray(json) && Array.isArray(json[0]?.books)) return json[0].books;
+      if (Array.isArray(json) && Array.isArray(json[0]?.json?.books)) return json[0].json.books;
+      if (Array.isArray(json)) return json;
+      return [];
+    }
+
+    function normalizeBook(raw, idx) {
+      const title = clean(raw?.title);
+      const author = clean(raw?.author);
+      const rawRead = clean(raw?.readability).toLowerCase();
+      const rawType = clean(raw?.type).toLowerCase();
+      const readability = ["clear", "partial", "blank", "unreadable"].includes(rawRead)
+        ? rawRead
+        : title && author
+          ? "clear"
+          : title || author
+            ? "partial"
+            : "unreadable";
+      const type = ["published_book", "academic_report", "unknown"].includes(rawType)
+        ? rawType
+        : "";
+      const spineId = raw?.spine_id ?? idx + 1;
+      return { spine_id: spineId, title, author, type, readability };
+    }
+
+    function formatBookPlainText(book, fallbackIdx) {
+      const num = book.spine_id ?? fallbackIdx + 1;
+      if (!book.title && !book.author) {
+        const reason = book.readability === "blank" ? "Blank spine" : "Unreadable spine";
+        return `${num}. Unidentified Book — Reason: ${reason}`;
+      }
+      if (!book.title && book.author) return `${num}. — ${book.author} (title blank/unreadable)`;
+      if (book.title && !book.author) return `${num}. ${book.title}`;
+      return `${num}. ${book.title} — ${book.author}`;
+    }
+
+    // Count-up stat animation
+    function animateCount(el, target) {
+      if (prefersReducedMotion || target === 0) {
+        el.textContent = String(target);
+        return;
+      }
+      const duration = 620;
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = String(Math.round(eased * target));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    // Blush & cream celebration particle burst
+    function fireBurst() {
+      if (prefersReducedMotion) return;
+      const ctx = fxCanvas.getContext("2d");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = (fxCanvas.width = window.innerWidth * dpr);
+      const h = (fxCanvas.height = window.innerHeight * dpr);
+      ctx.scale(dpr, dpr);
+
+      const colors = ["#f48fb1", "#f9c2d1", "#fbcba9", "#d8b4e2", "#e88d7c", "#d45f82"];
+      const originX = window.innerWidth / 2;
+      const originY = Math.min(window.innerHeight * 0.42, 340);
+
+      const particles = Array.from({ length: 64 }, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 8.5;
+        return {
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          size: 3 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.25,
+          round: Math.random() > 0.5
+        };
+      });
+
+      const step = () => {
+        ctx.clearRect(0, 0, w / dpr, h / dpr);
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.vx *= 0.985;
+          p.alpha -= 0.017;
+          p.rot += p.vr;
+          if (p.alpha <= 0) continue;
+          alive = true;
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.round) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          }
+          ctx.restore();
+        }
+        if (alive) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, w / dpr, h / dpr);
+      };
+      requestAnimationFrame(step);
+    }
+
+    // Clipboard helper (works on file:// too)
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg);
+        } catch {
+          showToast("Could not copy automatically");
+        }
+        ta.remove();
+      }
+    }
+
+    // Download helper
+    function downloadBlob(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function csvCell(val) {
+      let s = String(val ?? "");
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    // Render Stats, Filters & Cards
+    function getCounts(books) {
+      const counts = { all: books.length, clear: 0, partial: 0, unid: 0, published: 0, academic: 0 };
+      for (const b of books) {
+        if (b.readability === "clear") counts.clear++;
+        else if (b.readability === "partial") counts.partial++;
+        else counts.unid++;
+        if (b.type === "published_book") counts.published++;
+        if (b.type === "academic_report") counts.academic++;
+      }
+      return counts;
+    }
+
+    function renderStats(books) {
+      const c = getCounts(books);
+      const defs = [
+        { cls: "s-total", label: "Total Spines", value: c.all },
+        { cls: "s-clear", label: "Clear", value: c.clear },
+        { cls: "s-partial", label: "Partial", value: c.partial },
+        { cls: "s-unid", label: "Unidentified", value: c.unid }
+      ];
+      statsRow.innerHTML = "";
+      for (const d of defs) {
+        const card = document.createElement("div");
+        card.className = `stat-card ${d.cls}`;
+        const val = document.createElement("div");
+        val.className = "stat-value";
+        val.textContent = "0";
+        const lbl = document.createElement("div");
+        lbl.className = "stat-label";
+        lbl.textContent = d.label;
+        card.append(val, lbl);
+        statsRow.appendChild(card);
+        animateCount(val, d.value);
+      }
+    }
+
+    function renderFilters(books) {
+      const c = getCounts(books);
+      const items = [
+        { key: "all", label: "All", count: c.all },
+        { key: "clear", label: "Clear", count: c.clear },
+        { key: "partial", label: "Partial", count: c.partial },
+        { key: "unid", label: "Unidentified", count: c.unid }
+      ];
+      if (c.published > 0) items.push({ key: "published_book", label: "Published Books", count: c.published });
+      if (c.academic > 0) items.push({ key: "academic_report", label: "Academic Reports", count: c.academic });
+
+      filterRow.innerHTML = "";
+      for (const it of items) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip${activeFilter === it.key ? " is-active" : ""}`;
+        const label = document.createTextNode(it.label + " ");
+        const cnt = document.createElement("span");
+        cnt.className = "chip-count";
+        cnt.textContent = it.count;
+        btn.append(label, cnt);
+        btn.addEventListener("click", () => {
+          activeFilter = it.key;
+          renderFilters(currentBooks);
+          renderCards();
+        });
+        filterRow.appendChild(btn);
+      }
+    }
+
+    function matchesFilter(book) {
+      if (activeFilter === "clear" && book.readability !== "clear") return false;
+      if (activeFilter === "partial" && book.readability !== "partial") return false;
+      if (activeFilter === "unid" && !["blank", "unreadable"].includes(book.readability)) return false;
+      if (activeFilter === "published_book" && book.type !== "published_book") return false;
+      if (activeFilter === "academic_report" && book.type !== "academic_report") return false;
+
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        book.title.toLowerCase().includes(q) ||
+        book.author.toLowerCase().includes(q) ||
+        book.readability.includes(q) ||
+        String(book.spine_id).includes(q)
+      );
+    }
+
+    function renderCards() {
+      const filtered = currentBooks.filter(matchesFilter);
+      resultsEl.innerHTML = "";
+      emptyFilter.classList.toggle("hidden", filtered.length > 0);
+
+      filtered.forEach((book, i) => {
+        const li = document.createElement("li");
+        const isUnid = !book.title && !book.author;
+        li.className = `book-card${isUnid ? " is-unidentified" : ""}`;
+        li.style.setProperty("--spine", SPINE_COLORS[i % SPINE_COLORS.length]);
+        li.style.animationDelay = `${Math.min(i * 42, 650)}ms`;
+
+        if (isFinePointer && !prefersReducedMotion) {
+          li.addEventListener("mousemove", (e) => {
+            const rect = li.getBoundingClientRect();
+            li.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+            li.style.setProperty("--my", `${e.clientY - rect.top}px`);
+          });
+        }
+
+        const top = document.createElement("div");
+        top.className = "book-top";
+
+        const spineNum = document.createElement("span");
+        spineNum.className = "spine-badge";
+        spineNum.textContent = `#${String(book.spine_id).padStart(2, "0")}`;
+
+        const badges = document.createElement("div");
+        badges.className = "badges";
+
+        if (book.type === "published_book") {
+          const tb = document.createElement("span");
+          tb.className = "badge badge-published";
+          tb.textContent = "Published";
+          badges.appendChild(tb);
+        } else if (book.type === "academic_report") {
+          const tb = document.createElement("span");
+          tb.className = "badge badge-academic";
+          tb.textContent = "Academic";
+          badges.appendChild(tb);
+        }
+
+        const rb = document.createElement("span");
+        rb.className = `badge badge-${book.readability}`;
+        rb.textContent = book.readability;
+        badges.appendChild(rb);
+
+        top.append(spineNum, badges);
+
+        const body = document.createElement("div");
+        body.className = "book-body";
+
+        if (isUnid) {
+          const t = document.createElement("div");
+          t.className = "book-title";
+          t.textContent = "Unidentified Book";
+          const note = document.createElement("div");
+          note.className = "book-note";
+          note.textContent =
+            book.readability === "blank"
+              ? "Reason: Blank spine"
+              : "Reason: Unreadable spine";
+          body.append(t, note);
+        } else {
+          if (book.title) {
+            const t = document.createElement("div");
+            t.className = "book-title";
+            t.textContent = book.title;
+            body.appendChild(t);
+          } else {
+            const note = document.createElement("div");
+            note.className = "book-note";
+            note.textContent = "Title blank / unreadable";
+            body.appendChild(note);
+          }
+
+          if (book.author) {
+            const a = document.createElement("div");
+            a.className = "book-author";
+            a.textContent = book.title ? book.author : `— ${book.author}`;
+            body.appendChild(a);
+          } else if (book.readability === "partial") {
+            const note = document.createElement("div");
+            note.className = "book-note";
+            note.textContent = "Author not listed on spine";
+            body.appendChild(note);
+          }
+        }
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "book-copy-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => {
+          copyText(formatBookPlainText(book, i), "Entry copied");
+        });
+
+        li.append(top, body, copyBtn);
+        resultsEl.appendChild(li);
+      });
+    }
+
+    function showBooks(books, celebrate = false) {
+      currentBooks = books;
+      activeFilter = "all";
+      searchInput.value = "";
+      renderStats(books);
+      renderFilters(books);
+      renderCards();
+      resultsSection.classList.remove("hidden");
+      if (celebrate) {
+        fireBurst();
+        setTimeout(() => {
+          resultsSection.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+        }, 120);
+      }
+    }
+
+    // History (text-only localStorage)
+    function loadHistory() {
+      try {
+        const raw = safeGet(HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveToHistory(label, books) {
+      const list = loadHistory();
+      list.unshift({
+        id: Date.now(),
+        label: label || "Shelf scan",
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        date: new Date().toLocaleDateString([], { month: "short", day: "numeric" }),
+        books
+      });
+      safeSet(HISTORY_KEY, JSON.stringify(list.slice(0, 6)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = loadHistory();
+      historySection.classList.toggle("hidden", list.length === 0);
+      historyList.innerHTML = "";
+      for (const entry of list) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "history-pill";
+        const strong = document.createElement("strong");
+        strong.textContent = `${entry.books.length} items`;
+        const meta = document.createElement("span");
+        meta.textContent = `${entry.date}, ${entry.time}`;
+        btn.append(strong, meta);
+        btn.addEventListener("click", () => {
+          hideError();
+          showBooks(entry.books, false);
+          resultsSection.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+          showToast("Loaded previous scan");
+        });
+        historyList.appendChild(btn);
+      }
+    }
+
+    clearHistoryBtn.addEventListener("click", () => {
+      safeRemove(HISTORY_KEY);
+      renderHistory();
+      showToast("Scan history cleared");
+    });
+
+    // Toolbar actions
+    searchInput.addEventListener("input", renderCards);
+    viewGridBtn.addEventListener("click", () => {
+      resultsEl.classList.remove("is-list");
+      viewGridBtn.classList.add("is-active");
+      viewListBtn.classList.remove("is-active");
+    });
+    viewListBtn.addEventListener("click", () => {
+      resultsEl.classList.add("is-list");
+      viewListBtn.classList.add("is-active");
+      viewGridBtn.classList.remove("is-active");
+    });
+
+    copyAllBtn.addEventListener("click", () => {
+      const list = currentBooks.filter(matchesFilter);
+      if (!list.length) return;
+      const text = list.map((b, i) => formatBookPlainText(b, i)).join("\n");
+      copyText(text, `Copied ${list.length} item${list.length === 1 ? "" : "s"}`);
+    });
+
+    exportCsvBtn.addEventListener("click", () => {
+      if (!currentBooks.length) return;
+      const header = ["Spine ID", "Title", "Author", "Type", "Readability"].map(csvCell).join(",");
+      const rows = currentBooks.map((b) => [
+        b.spine_id,
+        b.title || "",
+        b.author || "",
+        b.type || "unknown",
+        b.readability
+      ].map(csvCell).join(","));
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadBlob(`booksnap-${stamp}.csv`, [header, ...rows].join("\n"), "text/csv;charset=utf-8");
+      showToast("CSV downloaded");
+    });
+
+    exportJsonBtn.addEventListener("click", () => {
+      if (!currentBooks.length) return;
+      const stamp = new Date().toISOString().slice(0, 10);
+      const payload = {
+        scanned_at: new Date().toISOString(),
+        total: currentBooks.length,
+        books: currentBooks
+      };
+      downloadBlob(`booksnap-${stamp}.json`, JSON.stringify(payload, null, 2), "application/json");
+      showToast("JSON downloaded");
+    });
+
+    scanAnotherBtn.addEventListener("click", () => {
+      clearSelectedFile();
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+    });
+
+    // Submit -> n8n Webhook
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeFile) {
+        showError("No photo selected", "Drop a bookshelf photo, click Choose File, or capture one with Open Camera first.");
+        return;
+      }
+
+      stopCamera();
+      hideError();
+      startScanFX();
+
+      const formData = new FormData();
+      formData.append(FIELD_NAME, activeFile);
+
+      try {
+        const res = await fetch(WEBHOOK_URL, { method: "POST", body: formData });
+        const text = await res.text();
+        if (!res.ok) throw new Error(`Server returned ${res.status}: ${text || "no details"}`);
+
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          showError("Unexpected response", "The workflow finished, but did not return valid JSON. Check your Respond to Webhook node.");
+          return;
+        }
+
+        const rawList = extractBooks(json);
+        if (!rawList.length) {
+          showError("No books detected", "Try a closer, brighter photo with the shelf spines straight inside the frame.");
+          return;
+        }
+
+        const normalized = rawList.map(normalizeBook);
+        saveToHistory(activeFile.name, normalized);
+        showBooks(normalized, true);
+        showToast(`Found ${normalized.length} item${normalized.length === 1 ? "" : "s"}`);
+      } catch (err) {
+        showError(
+          "Could not reach BookSnap",
+          `${err.message}. Check that your n8n workflow is Published and Webhook CORS is set to *.`
+        );
+      } finally {
+        stopScanFX();
+      }
+    });
+
+    // Init
+    renderHistory();
+  </script>
+</body>
+</html>
